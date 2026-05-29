@@ -1,0 +1,1313 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>ePals — VRChat Community</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Exo+2:ital,wght@0,300;0,400;0,600;1,300&family=Share+Tech+Mono&display=swap"
+            rel="stylesheet"
+        />
+        <style>
+            :root {
+                --blue: #00c8ff;
+                --pink: #ff2d9b;
+                --blue-dim: #0077aa;
+                --pink-dim: #aa1a66;
+                --bg: #070b12;
+                --bg2: #0c1220;
+                --bg3: #111827;
+                --glass: rgba(12, 20, 40, 0.7);
+                --text: #e8eaf6;
+                --text-dim: #7a8aab;
+                --border: rgba(0, 200, 255, 0.15);
+                --border-pink: rgba(255, 45, 155, 0.15);
+            }
+
+            *,
+            *::before,
+            *::after {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+
+            html {
+                scroll-behavior: smooth;
+            }
+
+            body {
+                background: var(--bg);
+                color: var(--text);
+                font-family: "Exo 2", sans-serif;
+                font-weight: 300;
+                overflow-x: hidden;
+                line-height: 1.7;
+            }
+
+            /* ── Canvas background ── */
+            #canvas-bg {
+                position: fixed;
+                inset: 0;
+                z-index: 0;
+                pointer-events: none;
+            }
+
+            /* ── Scanlines overlay ── */
+            body::after {
+                content: "";
+                position: fixed;
+                inset: 0;
+                background: repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 2px,
+                    rgba(0, 0, 0, 0.07) 2px,
+                    rgba(0, 0, 0, 0.07) 4px
+                );
+                z-index: 1;
+                pointer-events: none;
+            }
+
+            main {
+                position: relative;
+                z-index: 2;
+            }
+
+            /* ── NAV ── */
+            nav {
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                z-index: 100;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 1rem 2.5rem;
+                background: rgba(7, 11, 18, 0.85);
+                backdrop-filter: blur(12px);
+                border-bottom: 1px solid var(--border);
+            }
+
+            .nav-logo {
+                font-family: "Rajdhani", sans-serif;
+                font-size: 1.7rem;
+                font-weight: 700;
+                letter-spacing: 0.1em;
+                background: linear-gradient(90deg, var(--blue), var(--pink));
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                text-decoration: none;
+            }
+
+            .nav-links {
+                display: flex;
+                gap: 2rem;
+                list-style: none;
+            }
+
+            .nav-links a {
+                color: var(--text-dim);
+                text-decoration: none;
+                font-size: 0.9rem;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+                transition: color 0.2s;
+            }
+
+            .nav-links a:hover {
+                color: var(--blue);
+            }
+
+            /* ── HERO ── */
+            .hero {
+                min-height: 100vh;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                text-align: center;
+                padding: 6rem 2rem 4rem;
+                position: relative;
+            }
+
+            .hero-badge {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.5rem;
+                background: rgba(0, 200, 255, 0.07);
+                border: 1px solid var(--border);
+                border-radius: 100px;
+                padding: 0.35rem 1rem;
+                font-family: "Share Tech Mono", monospace;
+                font-size: 0.78rem;
+                color: var(--blue);
+                letter-spacing: 0.12em;
+                margin-bottom: 2rem;
+                animation: fadeUp 0.8s ease both;
+            }
+
+            .hero-badge::before {
+                content: "";
+                width: 6px;
+                height: 6px;
+                border-radius: 50%;
+                background: var(--blue);
+                box-shadow: 0 0 8px var(--blue);
+                animation: pulse 2s ease-in-out infinite;
+            }
+
+            .hero h1 {
+                font-family: "Rajdhani", sans-serif;
+                font-size: clamp(3.5rem, 10vw, 8rem);
+                font-weight: 700;
+                line-height: 0.95;
+                letter-spacing: -0.01em;
+                margin-bottom: 0.2em;
+                animation: fadeUp 0.9s 0.1s ease both;
+            }
+
+            .hero h1 .word-e {
+                color: var(--blue);
+                text-shadow: 0 0 40px rgba(0, 200, 255, 0.5);
+            }
+            .hero h1 .word-pals {
+                color: var(--pink);
+                text-shadow: 0 0 40px rgba(255, 45, 155, 0.5);
+            }
+
+            .hero-sub {
+                font-size: clamp(1rem, 2.5vw, 1.3rem);
+                color: var(--text-dim);
+                max-width: 560px;
+                margin: 0 auto 2.5rem;
+                animation: fadeUp 1s 0.2s ease both;
+            }
+
+            .hero-sub strong {
+                color: var(--text);
+                font-weight: 600;
+            }
+
+            .cta-group {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 1rem;
+                justify-content: center;
+                animation: fadeUp 1s 0.3s ease both;
+            }
+
+            .btn {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.6rem;
+                padding: 0.85rem 2rem;
+                border-radius: 6px;
+                font-family: "Rajdhani", sans-serif;
+                font-weight: 600;
+                font-size: 1rem;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+                text-decoration: none;
+                transition:
+                    transform 0.2s,
+                    box-shadow 0.2s,
+                    filter 0.2s;
+                cursor: pointer;
+                border: none;
+            }
+
+            .btn:hover {
+                transform: translateY(-3px);
+                filter: brightness(1.15);
+            }
+            .btn:active {
+                transform: translateY(0);
+            }
+
+            .btn-discord {
+                background: linear-gradient(135deg, #5865f2, #4752c4);
+                color: #fff;
+                box-shadow: 0 4px 24px rgba(88, 101, 242, 0.4);
+            }
+
+            .btn-discord:hover {
+                box-shadow: 0 8px 32px rgba(88, 101, 242, 0.6);
+            }
+
+            .btn-vrc {
+                background: linear-gradient(
+                    135deg,
+                    var(--pink),
+                    var(--pink-dim)
+                );
+                color: #fff;
+                box-shadow: 0 4px 24px rgba(255, 45, 155, 0.35);
+            }
+
+            .btn-vrc:hover {
+                box-shadow: 0 8px 32px rgba(255, 45, 155, 0.55);
+            }
+
+            .btn-outline {
+                background: transparent;
+                border: 1px solid var(--border);
+                color: var(--blue);
+                box-shadow: inset 0 0 12px rgba(0, 200, 255, 0.05);
+            }
+
+            .btn-outline:hover {
+                border-color: var(--blue);
+                box-shadow: 0 0 20px rgba(0, 200, 255, 0.2);
+            }
+
+            .hero-scroll {
+                position: absolute;
+                bottom: 2rem;
+                left: 50%;
+                transform: translateX(-50%);
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 0.4rem;
+                color: var(--text-dim);
+                font-size: 0.7rem;
+                letter-spacing: 0.15em;
+                text-transform: uppercase;
+                animation: fadeUp 1s 0.6s ease both;
+            }
+
+            .scroll-line {
+                width: 1px;
+                height: 40px;
+                background: linear-gradient(
+                    to bottom,
+                    var(--blue),
+                    transparent
+                );
+                animation: scrollPulse 2s ease-in-out infinite;
+            }
+
+            /* ── SECTION COMMON ── */
+            section {
+                padding: 6rem 2rem;
+                max-width: 1200px;
+                margin: 0 auto;
+            }
+
+            .section-label {
+                font-family: "Share Tech Mono", monospace;
+                font-size: 0.75rem;
+                color: var(--pink);
+                letter-spacing: 0.2em;
+                text-transform: uppercase;
+                margin-bottom: 0.75rem;
+            }
+
+            .section-title {
+                font-family: "Rajdhani", sans-serif;
+                font-size: clamp(2rem, 5vw, 3.2rem);
+                font-weight: 700;
+                line-height: 1.1;
+                margin-bottom: 1.2rem;
+            }
+
+            .section-title .accent-blue {
+                color: var(--blue);
+            }
+            .section-title .accent-pink {
+                color: var(--pink);
+            }
+
+            /* ── DIVIDER ── */
+            .divider {
+                width: 100%;
+                height: 1px;
+                background: linear-gradient(
+                    to right,
+                    transparent,
+                    var(--blue),
+                    var(--pink),
+                    transparent
+                );
+                opacity: 0.3;
+                margin: 0;
+            }
+
+            /* ── ABOUT / FEATURES ── */
+            .features-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+                gap: 1.5rem;
+                margin-top: 3rem;
+            }
+
+            .feature-card {
+                background: var(--glass);
+                border: 1px solid var(--border);
+                border-radius: 12px;
+                padding: 1.8rem;
+                backdrop-filter: blur(8px);
+                transition:
+                    border-color 0.3s,
+                    transform 0.3s,
+                    box-shadow 0.3s;
+                position: relative;
+                overflow: hidden;
+            }
+
+            .feature-card::before {
+                content: "";
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 2px;
+                background: linear-gradient(90deg, var(--blue), transparent);
+                opacity: 0;
+                transition: opacity 0.3s;
+            }
+
+            .feature-card:hover {
+                border-color: rgba(0, 200, 255, 0.4);
+                transform: translateY(-4px);
+                box-shadow: 0 12px 40px rgba(0, 200, 255, 0.1);
+            }
+
+            .feature-card:hover::before {
+                opacity: 1;
+            }
+
+            .feature-card:nth-child(even)::before {
+                background: linear-gradient(90deg, var(--pink), transparent);
+            }
+
+            .feature-card:nth-child(even):hover {
+                border-color: rgba(255, 45, 155, 0.4);
+                box-shadow: 0 12px 40px rgba(255, 45, 155, 0.1);
+            }
+
+            .feature-icon {
+                font-size: 2rem;
+                margin-bottom: 1rem;
+                display: block;
+            }
+
+            .feature-card h3 {
+                font-family: "Rajdhani", sans-serif;
+                font-weight: 600;
+                font-size: 1.15rem;
+                letter-spacing: 0.05em;
+                color: var(--text);
+                margin-bottom: 0.5rem;
+            }
+
+            .feature-card p {
+                font-size: 0.9rem;
+                color: var(--text-dim);
+                line-height: 1.65;
+            }
+
+            /* ── INSTANCES ── */
+            #instances {
+                max-width: 1200px;
+            }
+
+            .instances-header {
+                display: flex;
+                align-items: flex-end;
+                justify-content: space-between;
+                flex-wrap: wrap;
+                gap: 1rem;
+                margin-bottom: 2rem;
+            }
+
+            .live-badge {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.4rem;
+                font-family: "Share Tech Mono", monospace;
+                font-size: 0.75rem;
+                color: #00ff99;
+                letter-spacing: 0.1em;
+            }
+
+            .live-dot {
+                width: 7px;
+                height: 7px;
+                border-radius: 50%;
+                background: #00ff99;
+                box-shadow: 0 0 8px #00ff99;
+                animation: pulse 1.5s ease-in-out infinite;
+            }
+
+            #instance-list {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+                gap: 1.2rem;
+            }
+
+            .instance-card {
+                background: var(--glass);
+                border: 1px solid var(--border);
+                border-radius: 12px;
+                overflow: hidden;
+                backdrop-filter: blur(8px);
+                display: flex;
+                flex-direction: column;
+                transition:
+                    border-color 0.3s,
+                    box-shadow 0.3s,
+                    transform 0.3s;
+                animation: fadeUp 0.5s ease both;
+            }
+
+            .instance-card:hover {
+                border-color: rgba(0, 200, 255, 0.4);
+                box-shadow: 0 8px 32px rgba(0, 200, 255, 0.1);
+                transform: translateY(-3px);
+            }
+
+            .instance-thumb {
+                width: 100%;
+                aspect-ratio: 16/9;
+                object-fit: cover;
+                display: block;
+                background: var(--bg3);
+                position: relative;
+            }
+
+            .instance-thumb-wrap {
+                position: relative;
+                width: 100%;
+                aspect-ratio: 16/9;
+                background: var(--bg3);
+                overflow: hidden;
+            }
+
+            .instance-thumb-wrap img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                display: block;
+                transition:
+                    transform 0.4s ease,
+                    filter 0.4s ease;
+            }
+
+            .instance-card:hover .instance-thumb-wrap img {
+                transform: scale(1.04);
+                filter: brightness(1.1);
+            }
+
+            .instance-thumb-wrap::after {
+                content: "";
+                position: absolute;
+                inset: 0;
+                background: linear-gradient(
+                    to top,
+                    rgba(7, 11, 18, 0.85) 0%,
+                    transparent 55%
+                );
+                pointer-events: none;
+            }
+
+            .instance-thumb-placeholder {
+                width: 100%;
+                height: 100%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 2.5rem;
+                background: linear-gradient(135deg, var(--bg2), var(--bg3));
+            }
+
+            .instance-body {
+                padding: 1rem 1.3rem 1.3rem;
+                display: flex;
+                flex-direction: column;
+                gap: 0.45rem;
+                flex: 1;
+            }
+
+            .instance-name {
+                font-family: "Rajdhani", sans-serif;
+                font-size: 1.1rem;
+                font-weight: 700;
+                color: var(--text);
+                line-height: 1.2;
+            }
+
+            .instance-world {
+                font-size: 0.82rem;
+                color: var(--blue);
+                letter-spacing: 0.02em;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+            .instance-meta {
+                display: flex;
+                gap: 0.5rem;
+                flex-wrap: wrap;
+                margin-top: 0.3rem;
+            }
+
+            .instance-tag {
+                font-family: "Share Tech Mono", monospace;
+                font-size: 0.7rem;
+                padding: 0.2rem 0.55rem;
+                border-radius: 4px;
+                letter-spacing: 0.06em;
+            }
+
+            .tag-users {
+                background: rgba(0, 200, 255, 0.1);
+                border: 1px solid rgba(0, 200, 255, 0.2);
+                color: var(--blue);
+            }
+
+            .tag-type {
+                background: rgba(255, 45, 155, 0.1);
+                border: 1px solid rgba(255, 45, 155, 0.2);
+                color: var(--pink);
+            }
+
+            .tag-region {
+                background: rgba(255, 255, 255, 0.05);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                color: var(--text-dim);
+                text-transform: uppercase;
+            }
+
+            .instance-join {
+                margin-top: 0.6rem;
+                align-self: flex-start;
+                display: inline-flex;
+                align-items: center;
+                gap: 0.4rem;
+                font-family: "Share Tech Mono", monospace;
+                font-size: 0.75rem;
+                color: var(--pink);
+                text-decoration: none;
+                letter-spacing: 0.08em;
+                transition:
+                    color 0.2s,
+                    text-shadow 0.2s;
+            }
+
+            .instance-join:hover {
+                color: #fff;
+                text-shadow: 0 0 10px var(--pink);
+            }
+
+            .no-instances {
+                grid-column: 1/-1;
+                text-align: center;
+                padding: 3rem;
+                color: var(--text-dim);
+                font-family: "Share Tech Mono", monospace;
+                font-size: 0.85rem;
+                letter-spacing: 0.1em;
+                border: 1px dashed var(--border);
+                border-radius: 10px;
+            }
+
+            .instances-refresh {
+                display: flex;
+                justify-content: center;
+                margin-top: 1.5rem;
+            }
+
+            .btn-sm {
+                padding: 0.55rem 1.2rem;
+                font-size: 0.85rem;
+            }
+
+            /* ── CTA BANNER ── */
+            .cta-banner {
+                max-width: 1200px;
+                margin: 0 auto;
+                padding: 2rem;
+            }
+
+            .cta-inner {
+                background: linear-gradient(
+                    135deg,
+                    rgba(0, 200, 255, 0.06),
+                    rgba(255, 45, 155, 0.06)
+                );
+                border: 1px solid var(--border);
+                border-radius: 16px;
+                padding: 4rem 3rem;
+                text-align: center;
+                position: relative;
+                overflow: hidden;
+            }
+
+            .cta-inner::before,
+            .cta-inner::after {
+                content: "";
+                position: absolute;
+                border-radius: 50%;
+                filter: blur(80px);
+                opacity: 0.25;
+                pointer-events: none;
+            }
+
+            .cta-inner::before {
+                width: 300px;
+                height: 300px;
+                background: var(--blue);
+                top: -100px;
+                left: -80px;
+            }
+
+            .cta-inner::after {
+                width: 250px;
+                height: 250px;
+                background: var(--pink);
+                bottom: -80px;
+                right: -60px;
+            }
+
+            .cta-inner h2 {
+                font-family: "Rajdhani", sans-serif;
+                font-size: clamp(2rem, 4vw, 3rem);
+                font-weight: 700;
+                margin-bottom: 0.75rem;
+                position: relative;
+                z-index: 1;
+            }
+
+            .cta-inner p {
+                color: var(--text-dim);
+                max-width: 480px;
+                margin: 0 auto 2rem;
+                position: relative;
+                z-index: 1;
+            }
+
+            .cta-inner .cta-group {
+                position: relative;
+                z-index: 1;
+            }
+
+            /* ── FOOTER ── */
+            footer {
+                border-top: 1px solid var(--border);
+                text-align: center;
+                padding: 2.5rem 2rem;
+                color: var(--text-dim);
+                font-size: 0.8rem;
+                font-family: "Share Tech Mono", monospace;
+                letter-spacing: 0.08em;
+                position: relative;
+                z-index: 2;
+            }
+
+            footer a {
+                color: var(--blue);
+                text-decoration: none;
+            }
+            footer a:hover {
+                text-decoration: underline;
+            }
+
+            /* ── ANIMATIONS ── */
+            @keyframes fadeUp {
+                from {
+                    opacity: 0;
+                    transform: translateY(24px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            @keyframes pulse {
+                0%,
+                100% {
+                    opacity: 1;
+                }
+                50% {
+                    opacity: 0.4;
+                }
+            }
+
+            @keyframes scrollPulse {
+                0%,
+                100% {
+                    opacity: 0.4;
+                    transform: scaleY(1);
+                }
+                50% {
+                    opacity: 1;
+                    transform: scaleY(1.1);
+                }
+            }
+
+            /* Intersection Observer fade-in */
+            .reveal {
+                opacity: 0;
+                transform: translateY(30px);
+                transition:
+                    opacity 0.7s ease,
+                    transform 0.7s ease;
+            }
+            .reveal.visible {
+                opacity: 1;
+                transform: none;
+            }
+
+            /* ── RESPONSIVE ── */
+            @media (max-width: 640px) {
+                nav {
+                    padding: 0.9rem 1.2rem;
+                }
+                .nav-links {
+                    display: none;
+                }
+                .cta-inner {
+                    padding: 2.5rem 1.5rem;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <canvas id="canvas-bg"></canvas>
+
+        <nav>
+            <a class="nav-logo" href="#">ePals</a>
+            <ul class="nav-links">
+                <li><a href="#about">About</a></li>
+                <li><a href="#instances">Instances</a></li>
+                <li><a href="#join">Join Us</a></li>
+            </ul>
+        </nav>
+
+        <main>
+            <!-- HERO -->
+            <div class="hero">
+                <div class="hero-badge">100% SFW &middot; VRChat Community</div>
+                <h1>
+                    <span class="word-e">e</span
+                    ><span class="word-pals">Pals</span>
+                </h1>
+                <p class="hero-sub">
+                    The ultimate VRChat lounge for adults who want to
+                    <strong
+                        >kick back, converse, and form genuine
+                        connections</strong
+                    >
+                    — without any fuss.
+                </p>
+                <div class="cta-group">
+                    <a class="btn btn-discord" href="#" id="discord-hero">
+                        <svg
+                            width="18"
+                            height="14"
+                            viewBox="0 0 71 55"
+                            fill="none"
+                        >
+                            <path
+                                d="M60.1 4.9A58.5 58.5 0 0 0 45.5.4a41 41 0 0 0-1.8 3.7 54.2 54.2 0 0 0-16.4 0A40 40 0 0 0 25.5.4 58.4 58.4 0 0 0 10.9 4.9C1.6 18.7-.98 32.2.3 45.5a59.1 59.1 0 0 0 18 9.1 44.3 44.3 0 0 0 3.8-6.2 38.4 38.4 0 0 1-6-2.9l1.5-1.1a42 42 0 0 0 36 0l1.5 1.1a38.3 38.3 0 0 1-6 2.9 44 44 0 0 0 3.8 6.2 58.9 58.9 0 0 0 18-9.1C72.6 29.8 68.7 16.2 60.1 4.9ZM23.7 37.3c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2 6.5 3.2 6.4 7.2c0 4-2.8 7.2-6.4 7.2Zm23.6 0c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2 6.5 3.2 6.4 7.2c0 4-2.8 7.2-6.4 7.2Z"
+                                fill="currentColor"
+                            />
+                        </svg>
+                        Join Discord
+                    </a>
+                    <a class="btn btn-vrc" href="#" id="vrc-hero">
+                        <svg
+                            width="18"
+                            height="18"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        >
+                            <circle cx="12" cy="12" r="10" />
+                            <path d="M12 8v4l3 3" />
+                        </svg>
+                        VRChat Group
+                    </a>
+                </div>
+                <div class="hero-scroll">
+                    <div class="scroll-line"></div>
+                    Scroll
+                </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <!-- ABOUT -->
+            <section id="about">
+                <div class="reveal">
+                    <p class="section-label">// What makes us different</p>
+                    <h2 class="section-title">
+                        Step into <span class="accent-blue">ePals</span>
+                    </h2>
+                    <p style="max-width: 640px; color: var(--text-dim)">
+                        We're a laid-back, adult-friendly VRChat lounge built
+                        around genuine connection. No drama, no pressure — just
+                        good vibes, great people, and a space that always feels
+                        like home.
+                    </p>
+                </div>
+
+                <div class="features-grid" id="features-grid">
+                    <!-- Loaded from features.json -->
+                </div>
+            </section>
+
+            <div class="divider"></div>
+
+            <!-- LIVE INSTANCES -->
+            <section id="instances" style="padding: 6rem 2rem">
+                <div class="instances-header reveal">
+                    <div>
+                        <p class="section-label">// Active right now</p>
+                        <h2 class="section-title">
+                            <span class="accent-pink">Live</span> Instances
+                        </h2>
+                    </div>
+                    <div class="live-badge">
+                        <div class="live-dot"></div>
+                        Live Instances
+                    </div>
+                </div>
+
+                <div id="instance-list">
+                    <div class="no-instances">Loading instances…</div>
+                </div>
+
+                <div
+                    class="instances-refresh reveal"
+                    style="margin-top: 1.5rem"
+                >
+                    <button
+                        class="btn btn-outline btn-sm"
+                        onclick="loadInstances()"
+                    >
+                        ↺ &nbsp;Refresh
+                    </button>
+                </div>
+            </section>
+
+            <div class="divider"></div>
+
+            <!-- JOIN CTA -->
+            <div class="cta-banner" id="join">
+                <div class="cta-inner reveal">
+                    <h2>
+                        Ready to Find Your Next
+                        <span style="color: var(--blue)">e</span
+                        ><span style="color: var(--pink)">Pal</span>?
+                    </h2>
+                    <p>
+                        Join us in VRChat, grab a virtual seat, and discover a
+                        community built on friendliness and fun. We can't wait
+                        to meet you!
+                    </p>
+                    <div class="cta-group">
+                        <a class="btn btn-discord" href="#" id="discord-cta">
+                            <svg
+                                width="18"
+                                height="14"
+                                viewBox="0 0 71 55"
+                                fill="none"
+                            >
+                                <path
+                                    d="M60.1 4.9A58.5 58.5 0 0 0 45.5.4a41 41 0 0 0-1.8 3.7 54.2 54.2 0 0 0-16.4 0A40 40 0 0 0 25.5.4 58.4 58.4 0 0 0 10.9 4.9C1.6 18.7-.98 32.2.3 45.5a59.1 59.1 0 0 0 18 9.1 44.3 44.3 0 0 0 3.8-6.2 38.4 38.4 0 0 1-6-2.9l1.5-1.1a42 42 0 0 0 36 0l1.5 1.1a38.3 38.3 0 0 1-6 2.9 44 44 0 0 0 3.8 6.2 58.9 58.9 0 0 0 18-9.1C72.6 29.8 68.7 16.2 60.1 4.9ZM23.7 37.3c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2 6.5 3.2 6.4 7.2c0 4-2.8 7.2-6.4 7.2Zm23.6 0c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2 6.5 3.2 6.4 7.2c0 4-2.8 7.2-6.4 7.2Z"
+                                    fill="currentColor"
+                                />
+                            </svg>
+                            Join our Discord
+                        </a>
+                        <a class="btn btn-vrc" href="#" id="vrc-cta">
+                            <svg
+                                width="18"
+                                height="18"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+                                <circle cx="12" cy="12" r="10" />
+                                <path d="M12 8v4l3 3" />
+                            </svg>
+                            Open VRChat Group
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>
+                &copy; <span id="year"></span> ePals VRChat Community &mdash;
+                100% SFW &mdash; Built with 💙 and 💗
+            </p>
+            <p style="margin-top: 0.4rem; opacity: 0.5">
+                Made for
+                <a href="https://vrchat.com" target="_blank" rel="noopener"
+                    >VRChat</a
+                >
+            </p>
+        </footer>
+
+        <!-- ===== SCRIPTS ===== -->
+        <script>
+            // Year
+            document.getElementById("year").textContent =
+                new Date().getFullYear();
+
+            // ── Particle canvas ──
+            const canvas = document.getElementById("canvas-bg");
+            const ctx = canvas.getContext("2d");
+            let W,
+                H,
+                particles = [];
+
+            function resize() {
+                W = canvas.width = window.innerWidth;
+                H = canvas.height = window.innerHeight;
+            }
+
+            resize();
+            window.addEventListener("resize", resize);
+
+            const COLORS = [
+                "rgba(0,200,255,",
+                "rgba(255,45,155,",
+                "rgba(0,200,255,",
+                "rgba(150,100,255,",
+            ];
+
+            for (let i = 0; i < 80; i++) {
+                particles.push({
+                    x: Math.random() * 2000,
+                    y: Math.random() * 1200,
+                    r: Math.random() * 1.5 + 0.3,
+                    vx: (Math.random() - 0.5) * 0.3,
+                    vy: (Math.random() - 0.5) * 0.3,
+                    c: COLORS[Math.floor(Math.random() * COLORS.length)],
+                    a: Math.random() * 0.6 + 0.1,
+                });
+            }
+
+            function draw() {
+                ctx.clearRect(0, 0, W, H);
+                particles.forEach((p) => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    if (p.x < 0) p.x = W;
+                    if (p.x > W) p.x = 0;
+                    if (p.y < 0) p.y = H;
+                    if (p.y > H) p.y = 0;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fillStyle = p.c + p.a + ")";
+                    ctx.fill();
+                });
+                requestAnimationFrame(draw);
+            }
+            draw();
+
+            // ── Intersection Observer reveals ──
+            const observer = new IntersectionObserver(
+                (entries) => {
+                    entries.forEach((e, i) => {
+                        if (e.isIntersecting) {
+                            e.target.style.transitionDelay = i * 0.08 + "s";
+                            e.target.classList.add("visible");
+                        }
+                    });
+                },
+                { threshold: 0.1 },
+            );
+
+            document
+                .querySelectorAll(".reveal")
+                .forEach((el) => observer.observe(el));
+
+            // ── Load Features from JSON ──
+            async function loadFeatures() {
+                const grid = document.getElementById("features-grid");
+                try {
+                    const res = await fetch("features.json");
+                    if (!res.ok) throw new Error("features.json not found");
+                    const data = await res.json();
+                    renderFeatures(data.features || data);
+                } catch (err) {
+                    // Fallback defaults
+                    renderFeatures([
+                        {
+                            icon: "🛡️",
+                            title: "Safe-for-Work Only",
+                            description:
+                                "A strictly SFW environment where you can relax, be yourself, and not worry about what's around the corner.",
+                        },
+                        {
+                            icon: "🤝",
+                            title: "Mature, Respectful Community",
+                            description:
+                                "Zero drama, zero spam — just laid-back conversations between people who actually want to connect.",
+                        },
+                        {
+                            icon: "🎵",
+                            title: "Chill Vibes & Ambiance",
+                            description:
+                                "Custom worlds, smooth tunes, and cozy corners built for every mood. Your virtual living room awaits.",
+                        },
+                        {
+                            icon: "🎉",
+                            title: "Regular Events & Meetups",
+                            description:
+                                "From trivia nights to art shows, there's always something happening. Check the schedule and drop in.",
+                        },
+                        {
+                            icon: "😌",
+                            title: "Easygoing Atmosphere",
+                            description:
+                                "No pressure to perform. Jump in, say hi, or simply listen — you're welcome exactly as you are.",
+                        },
+                        {
+                            icon: "🌐",
+                            title: "Always Open",
+                            description:
+                                "Our instances run around the clock so there's always a familiar face and a seat waiting for you.",
+                        },
+                        {
+                            icon: "🎮",
+                            title: "Games & Activities",
+                            description:
+                                "Jump into group games, watch-alongs, and interactive activities — there's always something fun going on.",
+                        },
+                        {
+                            icon: "💬",
+                            title: "Real Friendships",
+                            description:
+                                "More than just hanging out — ePals is a place where genuine, lasting friendships are made every day.",
+                        },
+                    ]);
+                }
+            }
+
+            function renderFeatures(features) {
+                const grid = document.getElementById("features-grid");
+                grid.innerHTML = "";
+                features.forEach((f, i) => {
+                    const card = document.createElement("div");
+                    card.className = "feature-card reveal";
+                    card.innerHTML = `
+        <span class="feature-icon">${f.icon || "✨"}</span>
+        <h3>${f.title}</h3>
+        <p>${f.description}</p>
+      `;
+                    grid.appendChild(card);
+                });
+                // Re-observe newly added cards
+                grid.querySelectorAll(".reveal").forEach((el) =>
+                    observer.observe(el),
+                );
+            }
+
+            loadFeatures();
+
+            // ── Load Instances from JSON ──
+            async function loadInstances() {
+                const list = document.getElementById("instance-list");
+                list.innerHTML =
+                    '<div class="no-instances">Loading instances…</div>';
+                try {
+                    const res = await fetch("instances.json");
+                    if (!res.ok) throw new Error("Network response was not ok");
+                    const data = await res.json();
+                    // Accepts both a raw array [] or a wrapped { instances: [] }
+                    renderInstances(
+                        Array.isArray(data) ? data : data.instances || [],
+                    );
+                } catch (err) {
+                    // Fallback: show example data with a note
+                    const example = [
+                        {
+                            name: "Chill Lounge #1",
+                            world: "The Cozy Corner",
+                            users: 8,
+                            maxUsers: 24,
+                            type: "Friends+",
+                            region: "EU",
+                            instanceId: "wrld_example~1",
+                        },
+                        {
+                            name: "Movie Night",
+                            world: "Cinema Paradise",
+                            users: 14,
+                            maxUsers: 20,
+                            type: "Public",
+                            region: "US-W",
+                            instanceId: "wrld_example~2",
+                        },
+                        {
+                            name: "Late Night Hangout",
+                            world: "Neon Rooftop",
+                            users: 5,
+                            maxUsers: 16,
+                            type: "Invite+",
+                            region: "US-E",
+                            instanceId: "wrld_example~3",
+                        },
+                    ];
+                    renderInstances(example);
+                    // small note
+                    const note = document.createElement("p");
+                    note.style.cssText =
+                        "text-align:center;color:var(--text-dim);font-size:0.75rem;font-family:Share Tech Mono,monospace;margin-top:1rem;opacity:0.6;letter-spacing:0.08em;";
+                    note.textContent =
+                        "⚠ Could not load instances.json — showing example data";
+                    list.after(note);
+                }
+            }
+
+            function renderInstances(instances) {
+                const list = document.getElementById("instance-list");
+                if (!instances || instances.length === 0) {
+                    list.innerHTML =
+                        '<div class="no-instances">No active instances right now.<br>Check back soon or jump on Discord!</div>';
+                    return;
+                }
+                list.innerHTML = "";
+                instances.slice(0, 6).forEach((inst, i) => {
+                    // ── Parse both real VRChat API shape and simple shape ──
+                    const world = inst.World || {};
+                    const worldName =
+                        world.Name || inst.world || "Unknown World";
+                    // ImageUrl redirects to a public CDN — load directly, browser follows the redirect
+                    const thumbUrl =
+                        world.ImageUrl ||
+                        world.ThumbnailImageUrl ||
+                        inst.thumbnail ||
+                        null;
+                    const members = inst.MemberCount ?? inst.users ?? "?";
+                    const capacity =
+                        world.RecommendedCapacity ||
+                        world.Capacity ||
+                        inst.maxUsers ||
+                        "?";
+
+                    // Instance type from InstanceId string e.g. "groupAccessType(public)"
+                    let instType = inst.type || "Group";
+                    if (inst.InstanceId) {
+                        const typeMatch = inst.InstanceId.match(
+                            /groupAccessType\(([^)]+)\)/,
+                        );
+                        if (typeMatch)
+                            instType =
+                                typeMatch[1].charAt(0).toUpperCase() +
+                                typeMatch[1].slice(1);
+                    }
+
+                    // Region from InstanceId e.g. "region(use)" → "US-E"
+                    let region = inst.region || "—";
+                    if (inst.InstanceId) {
+                        const regionMatch =
+                            inst.InstanceId.match(/region\(([^)]+)\)/);
+                        if (regionMatch) {
+                            const r = regionMatch[1].toLowerCase();
+                            const regionMap = {
+                                use: "US-E",
+                                usw: "US-W",
+                                us: "US",
+                                eu: "EU",
+                                jp: "JP",
+                                au: "AU",
+                            };
+                            region = regionMap[r] || r.toUpperCase();
+                        }
+                    }
+
+                    // Build join URL from Location field or fallback
+                    let joinUrl = inst.joinUrl || "#";
+                    if (inst.Location) {
+                        joinUrl = `vrchat://launch?ref=vrchat.com&id=${encodeURIComponent(inst.Location)}`;
+                    }
+
+                    const card = document.createElement("div");
+                    card.className = "instance-card";
+                    card.style.animationDelay = i * 0.1 + "s";
+
+                    card.innerHTML = `
+        <div class="instance-thumb-wrap">
+          <div class="instance-thumb-placeholder" id="thumb-placeholder-${i}">🌐</div>
+        </div>
+        <div class="instance-body">
+          <div class="instance-name">${worldName}</div>
+          <div class="instance-world">by ${world.AuthorName || inst.name || "ePals"}</div>
+          <div class="instance-meta">
+            <span class="instance-tag tag-users">👥 ${members} / ${capacity}</span>
+            <span class="instance-tag tag-type">${instType}</span>
+            <span class="instance-tag tag-region">${region}</span>
+          </div>
+          <a class="instance-join" href="${joinUrl}" target="_blank" rel="noopener">
+            ▶ JOIN INSTANCE
+          </a>
+        </div>
+      `;
+                    list.appendChild(card);
+
+                    // Resolve the redirect URL then inject the real image
+                    if (thumbUrl) {
+                        resolveRedirect(thumbUrl).then((finalUrl) => {
+                            const placeholder = document.getElementById(
+                                `thumb-placeholder-${i}`,
+                            );
+                            if (placeholder) {
+                                const img = document.createElement("img");
+                                img.alt = worldName;
+                                img.loading = "lazy";
+                                img.onerror = () => {
+                                    img.replaceWith(
+                                        Object.assign(
+                                            document.createElement("div"),
+                                            {
+                                                className:
+                                                    "instance-thumb-placeholder",
+                                                textContent: "🌐",
+                                            },
+                                        ),
+                                    );
+                                };
+                                img.src = finalUrl;
+                                placeholder.replaceWith(img);
+                            }
+                        });
+                    }
+                });
+            }
+
+            // Follow redirects by doing a no-cors HEAD fetch — if blocked, fall back to original URL
+            async function resolveRedirect(url) {
+                try {
+                    const res = await fetch(url, {
+                        method: "GET",
+                        redirect: "follow",
+                    });
+                    return res.url || url;
+                } catch {
+                    return url;
+                }
+            }
+
+            loadInstances();
+        </script>
+    </body>
+</html>

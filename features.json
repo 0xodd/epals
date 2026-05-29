@@ -1,0 +1,44 @@
+{
+  "features": [
+    {
+      "icon": "🛡️",
+      "title": "Safe-for-Work Only",
+      "description": "A strictly SFW environment where you can relax, be yourself, and not worry about what's around the corner."
+    },
+    {
+      "icon": "🤝",
+      "title": "Mature, Respectful Community",
+      "description": "Zero drama, zero spam — just laid-back conversations between people who actually want to connect."
+    },
+    {
+      "icon": "🎵",
+      "title": "Chill Vibes & Ambiance",
+      "description": "Custom worlds, smooth tunes, and cozy corners built for every mood. Your virtual living room awaits."
+    },
+    {
+      "icon": "🎉",
+      "title": "Regular Events & Meetups",
+      "description": "From trivia nights to art shows, there's always something happening. Check the schedule and drop in."
+    },
+    {
+      "icon": "😌",
+      "title": "Easygoing Atmosphere",
+      "description": "No pressure to perform. Jump in, say hi, or simply listen — you're welcome exactly as you are."
+    },
+    {
+      "icon": "🌐",
+      "title": "Always Open",
+      "description": "Our instances run around the clock so there's always a familiar face and a seat waiting for you."
+    },
+    {
+      "icon": "🎮",
+      "title": "Games & Activities",
+      "description": "Jump into group games, watch-alongs, and interactive activities — there's always something fun going on."
+    },
+    {
+      "icon": "💬",
+      "title": "Real Friendships",
+      "description": "More than just hanging out — ePals is a place where genuine, lasting friendships are made every day."
+    }
+  ]
+}
